@@ -1,0 +1,121 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ads       Ad[]
+  platforms PlatformConnection[]
+
+  @@map("users")
+}
+
+model Ad {
+  id          String   @id @default(cuid())
+  title       String
+  description String   @db.Text
+  price       Decimal  @db.Decimal(10, 2)
+  category    String
+  location    String?
+  images      String[] @default([])
+  status      AdStatus @default(DRAFT)
+  
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  publications Publication[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@map("ads")
+}
+
+model PlatformConnection {
+  id           String    @id @default(cuid())
+  platform     Platform
+  accessToken  String    @db.Text
+  refreshToken String?   @db.Text
+  expiresAt    DateTime?
+  isActive     Boolean   @default(true)
+  
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([userId, platform])
+  @@index([userId])
+  @@map("platform_connections")
+}
+
+model Publication {
+  id          String            @id @default(cuid())
+  adId        String
+  ad          Ad                @relation(fields: [adId], references: [id], onDelete: Cascade)
+  
+  platform    Platform
+  externalId  String?
+  status      PublicationStatus @default(PENDING)
+  
+  views       Int               @default(0)
+  clicks      Int               @default(0)
+  
+  publishedAt DateTime?
+  expiresAt   DateTime?
+  renewedAt   DateTime?
+  
+  error       String?           @db.Text
+  
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([adId])
+  @@index([platform])
+  @@index([status])
+  @@map("publications")
+}
+
+enum Platform {
+  OLX
+  CUSTOJUSTO
+  FACEBOOK
+}
+
+enum AdStatus {
+  DRAFT
+  PUBLISHING
+  PUBLISHED
+  FAILED
+  ARCHIVED
+}
+
+enum PublicationStatus {
+  PENDING
+  PUBLISHING
+  PUBLISHED
+  FAILED
+  EXPIRED
+  RENEWED
+}
