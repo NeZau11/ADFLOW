@@ -46,6 +46,9 @@ services:
       REDIS_PORT: 6379
       JWT_SECRET: your-super-secret-jwt-key-change-in-production
       JWT_EXPIRATION: 7d
+      AI_PROVIDER: ollama
+      OLLAMA_BASE_URL: http://host.docker.internal:11434  # Para aceder ao Ollama do host
+      OLLAMA_MODEL: llama3.2
     depends_on:
       postgres:
         condition: service_healthy
