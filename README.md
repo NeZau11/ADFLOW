@@ -170,8 +170,8 @@ POST /api/auth/register
 ## 🚧 Roadmap
 
 - [x] Setup inicial do projeto
-- [ ] Autenticação JWT
-- [ ] CRUD de anúncios
+- [x] Autenticação JWT
+- [x] CRUD de anúncios
 - [ ] Integração com OLX API
 - [ ] Sistema de filas para publicação
 - [ ] Integração de IA (OpenAI/Claude)
